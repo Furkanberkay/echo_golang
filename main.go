@@ -49,13 +49,26 @@ func addUser(c echo.Context) error {
 	return c.String(http.StatusOK, "başarılı")
 
 }
-func main() {
-	e := echo.New()
 
+func setHeader(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		contentType := c.Request().Header.Get("Content-Type")
+
+		if contentType == "application/json" {
+			return next(c)
+
+		} else {
+			return c.String(http.StatusBadRequest, "lütfen json isteği yapınız")
+		}
+	}
+}
+func main() {
+	fmt.Println("çalıştı")
+	e := echo.New()
+	e.Use(setHeader)
 	e.GET("/main", mainHandler)
 	e.GET("/user/:data", getUser)
 	e.POST("/user", addUser)
 
 	e.Logger.Fatal(e.Start(":8080"))
-	fmt.Println("selam")
 }
